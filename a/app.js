@@ -13,7 +13,7 @@ function jump(){let i=+$('num').value;if(db[i-1])begin([i])}
 function render(){info();let main=$('main');if(!s.a.length){main.innerHTML='<section>該当する問題はありません。条件を変更してください。</section>';save();return}
 if(s.i>=s.a.length){main.innerHTML='<section><small>セット終了</small><h1>'+s.score+' / '+s.a.length+' 問正解</h1><p>わからない '+(s.unknown||0)+' 問</p><button class=primary onclick="start()">次のセットへ</button><button onclick="review()">要復習を解く</button></section>';save();return}
 let x=db[s.a[s.i]-1];if(!s.o)s.o=shuffle([...x.o]);let done=s.pick!=null;
-main.innerHTML='<section><div class=row><small>No. '+String(x.id).padStart(3,'0')+'　'+names[x.g]+'</small><span class=stars>'+'重要度 '+x.rank+'</span><small>'+(s.i+1)+' / '+s.a.length+'</small></div><progress max="'+s.a.length+'" value="'+(s.i+Number(done))+'"></progress><p id=context>'+x.c+'</p><p id=question>'+x.q.replace('【　】','<mark>'+(done?x.w:'　　　')+'</mark>')+'</p>'+x.past+s.o.map((w,i)=>'<button '+(done?'disabled class="'+(w===x.w?'yes':s.pick===i?'no':'')+'"':'onclick="pick('+i+')"')+'><strong>'+(i+1)+'</strong>'+w+(done?(w===x.w?'　✓':s.pick===i?'　×':''):'')+'</button>').join('')+(done?'':'<button id=unknown onclick="pick(-1)">わからない</button>')+(done?'<div id=result><b>'+(s.pick===-1?'要復習（わからない）<br>正解':s.o[s.pick]===x.w?'正解':'不正解　正解は')+'　'+(s.o.indexOf(x.w)+1)+'　'+x.w+'</b><p>'+x.note+'</p><button class=primary onclick="next()">'+(s.i+1===s.a.length?'結果を見る':'次の問題へ')+'</button></div>':'')+'</section>';save()}
+main.innerHTML='<section><div class=row><small>No. '+String(x.id).padStart(3,'0')+'　'+names[x.g]+'</small><span class=stars>'+'重要度 '+x.rank+'</span><small>'+(s.i+1)+' / '+s.a.length+'</small></div><progress max="'+s.a.length+'" value="'+(s.i+Number(done))+'"></progress><p id=context>'+x.c+'</p><p id=question>'+x.q.replace('【　】','<mark>'+(done?x.w:'　　　')+'</mark>')+'</p>'+x.past+s.o.map((w,i)=>'<button class="option '+(done?(w===x.w?'yes':s.pick===i?'no':''):'')+'" '+(done?'disabled':'onclick="pick('+i+')"')+'><strong>'+(i+1)+'</strong>'+pretty(w)+'<span class=tick>'+(done?(w===x.w?'✓':s.pick===i?'×':''):'')+'</span></button>').join('')+(done?'':'<button id=unknown onclick="pick(-1)">わからない</button>')+(done?'<div id=result><b>'+(s.pick===-1?'要復習（わからない）<br>正解':s.o[s.pick]===x.w?'正解':'不正解　正解は')+'　'+(s.o.indexOf(x.w)+1)+' 番</b><div class=answerEq>'+pretty(x.w)+'</div><p>'+x.note+'</p><button class=primary onclick="next()">'+(s.i+1===s.a.length?'結果を見る':'次の問題へ')+'</button></div>':'')+'</section>';save();fitEquations()}
 function review(){$('mode').value='bad';start()}
 function pick(i){if(s.pick!=null||!s.o)return;let x=db[s.a[s.i]-1];let opened=$('past')?.open;s.pick=i;
 if(i===-1){s.h[x.id]=2;s.unknown=(s.unknown||0)+1}
@@ -44,7 +44,7 @@ function pastPanel(items){
  if(!items?.length)return '';
  return '<details class=past id=past><summary>過去問を確認（'+items.length+'題）</summary>'+items.map(p=>{
  const url='https://www.nichimu.or.jp/vc-files/kshiken/pdf/siken/'+Number(p.slot)+'/riku-gi-1-kogaku-a.pdf#page='+Number(p.page);
- return '<article><small>'+(p.related?'関連テーマ':'公式の使用例')+' ・ 要約</small><b>'+escapeText(p.issue)+'</b><p>'+escapeText(p.summary)+'</p><a target="_blank" rel="noopener noreferrer" href="'+url+'">日本無線協会 PDF ・ '+Number(p.page)+'ページ ↗</a></article>'
+ return '<article><small>'+(p.related?'関連テーマ':'公式の使用例')+' ・ 要約</small><b>'+escapeText(p.issue)+'</b><p>'+typeset(p.summary)+'</p><a target="_blank" rel="noopener noreferrer" href="'+url+'">日本無線協会 PDF ・ '+Number(p.page)+'ページ ↗</a></article>'
  }).join('')+'</details>'
 }
 async function loadQuestions() {
@@ -54,7 +54,7 @@ async function loadQuestions() {
     if(!response.ok) throw Error('HTTP '+response.status);
     const rows=validateQuestions(await response.json());
     db=rows.map(x=>({
-      id:x.id,g:x.category,rank:x.rank,past:pastPanel(x.past),c:'',q:escapeText(x.question),o:x.choices.map(escapeText),w:escapeText(x.answer),note:escapeText(x.note)
+      id:x.id,g:x.category,rank:x.rank,past:pastPanel(x.past),c:'',q:typeset(x.question),o:x.choices.map(escapeText),w:escapeText(x.answer),note:typeset(x.note)
     }));
     const current=db[s.a?.[s.i]-1];
     if(current && s.o && (new Set(s.o).size!==4 || !s.o.every(w=>current.o.includes(w)))) {
@@ -75,3 +75,17 @@ window.addEventListener('pageshow',e=>{
  if(!e.persisted)return;
  try{if(localStorage.getItem(key)!==JSON.stringify(s))location.reload()}catch{}
 });
+
+function typeset(t){return typeof proseTable!=='undefined'&&Object.prototype.hasOwnProperty.call(proseTable,t)?proseTable[t]:escapeText(t)}
+function pretty(s){return '<span class="formula">'+(typeof equationTable!=='undefined'&&Object.prototype.hasOwnProperty.call(equationTable,s)?equationTable[s]:s)+'</span>'}
+function fitEquations(){
+ if(!document.querySelectorAll)return;
+ for(const el of document.querySelectorAll('.formula, .equation .lineEq')){
+  const m=el.querySelector('math');if(!m||!el.clientWidth)continue;
+  m.style.fontSize='';const ratio=(el.clientWidth-4)/m.getBoundingClientRect().width;
+  if(ratio<1)m.style.fontSize=Math.max(0.72,ratio)+'em';
+  if(el.classList.contains('formula'))el.style.justifyContent=m.getBoundingClientRect().width>el.clientWidth?'flex-start':'center';
+ }
+}
+window.addEventListener('resize',fitEquations);
+if(document.addEventListener)document.addEventListener('toggle',fitEquations,true);
