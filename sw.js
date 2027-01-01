@@ -1,4 +1,4 @@
-const base=self.registration.scope,prefix='rikugi-all:'+base,version=prefix+'v2';
+const base=self.registration.scope,prefix='rikugi-all:'+base,version=prefix+'v3';
 const subjects=['a','b','law'];
 const files=['a/equations.js','b/equations.js','index.html','register.js','home.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png',...subjects.flatMap(d=>['index.html','app.js','questions.json','validate.js'].map(x=>d+'/'+x))].map(f=>base+f);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
