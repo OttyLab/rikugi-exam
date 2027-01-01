@@ -1,6 +1,6 @@
-const base=self.registration.scope,prefix='rikugi-all:'+base,version=prefix+'v1';
+const base=self.registration.scope,prefix='rikugi-all:'+base,version=prefix+'v2';
 const subjects=['a','b','law'];
-const files=['index.html','register.js','home.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png',...subjects.flatMap(d=>['index.html','app.js','questions.json','validate.js'].map(x=>d+'/'+x))].map(f=>base+f);
+const files=['a/equations.js','b/equations.js','index.html','register.js','home.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png',...subjects.flatMap(d=>['index.html','app.js','questions.json','validate.js'].map(x=>d+'/'+x))].map(f=>base+f);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(version);
  await cache.addAll(files.map(f=>new Request(f,{cache:'reload'})));
