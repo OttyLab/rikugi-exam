@@ -1,4 +1,10 @@
-const subjects=[['a','A','無線工学A',61,'rikugiA-v1'],['b','B','無線工学B',80,'rikugiB-v1'],['law','法','法規',700,'rikugi700-v1']];
+try{
+ if(!localStorage.getItem('rikugi-renumbered-202701')){
+  for(const oldKey of ['rikugiA-v1','rikugiB-v1'])localStorage.removeItem(oldKey);
+  localStorage.setItem('rikugi-renumbered-202701','1');
+ }
+}catch{}
+const subjects=[['a','A','無線工学A',14,'rikugiA-v2'],['b','B','無線工学B',20,'rikugiB-v2'],['law','法','法規',700,'rikugi700-v1']];
 function refresh(){
  let count=0;
  document.getElementById('subjects').innerHTML=subjects.map(([slug,icon,name,n,key])=>{
