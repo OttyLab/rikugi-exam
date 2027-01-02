@@ -1,10 +1,10 @@
-const base=self.registration.scope,prefix='rikugi-all:'+base,version=prefix+'v3';
+const base=self.registration.scope,prefix='rikugi-all:'+base,version=prefix+'v5';
 const subjects=['a','b','law'];
 const files=['a/equations.js','b/equations.js','index.html','register.js','home.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png',...subjects.flatMap(d=>['index.html','app.js','questions.json','validate.js'].map(x=>d+'/'+x))].map(f=>base+f);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(version);
  await cache.addAll(files.map(f=>new Request(f,{cache:'reload'})));
- for(const [dir,n] of [['a',61],['b',80],['law',700]]){
+ for(const [dir,n] of [['a',14],['b',20],['law',700]]){
  const data=await (await cache.match(base+dir+'/questions.json')).json();
  if(data.length!==n||!data.every((x,i)=>x.id===i+1&&x.choices.includes(x.answer)))throw Error(dir);
  }
